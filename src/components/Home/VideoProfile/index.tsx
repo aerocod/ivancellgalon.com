@@ -1,15 +1,24 @@
-import React from "react";
-
-const DRIVE_FILE_ID = "1ac728_h3gYPuOUfdrt1bok-WbfyCnJGu";
-const DRIVE_EMBED_URL = `https://drive.google.com/file/d/${DRIVE_FILE_ID}/preview`;
-const DRIVE_VIEW_URL = `https://drive.google.com/file/d/${DRIVE_FILE_ID}/view`;
+"use client";
+import React, { useRef, useState } from "react";
 
 const VideoProfile = () => {
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const [hasStarted, setHasStarted] = useState(false);
+
+  const handlePlayClick = () => {
+    const video = videoRef.current;
+    if (!video) return;
+    setHasStarted(true);
+    video.play().catch(() => {
+      // Fallback: native controls remain visible if autoplay is restricted
+    });
+  };
+
   return (
     <section className="overflow-hidden pt-15">
       <div className="max-w-[1170px] w-full mx-auto px-4 sm:px-8 xl:px-0 pb-15 border-b border-gray-3">
         {/* <!-- section title --> */}
-        <div className="mb-7 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div className="mb-7 flex items-center justify-between">
           <div>
             <span className="flex items-center gap-2.5 font-medium text-dark mb-1.5">
               <svg
@@ -43,44 +52,49 @@ const VideoProfile = () => {
               Profil Ivan Cell Galon
             </h2>
           </div>
-
-          <a
-            href={DRIVE_VIEW_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 self-start sm:self-auto font-medium text-custom-sm py-2 px-4 rounded-md border border-blue/25 bg-blue-light-5/60 text-blue ease-out duration-200 hover:bg-blue hover:text-white hover:border-blue"
-          >
-            <span>Buka di Google Drive</span>
-            <svg
-              width="14"
-              height="14"
-              viewBox="0 0 16 16"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-              aria-hidden="true"
-            >
-              <path
-                d="M6 3.5H3.5C2.67157 3.5 2 4.17157 2 5V12.5C2 13.3284 2.67157 14 3.5 14H11C11.8284 14 12.5 13.3284 12.5 12.5V10M9.5 2H14M14 2V6.5M14 2L7.5 8.5"
-                stroke="currentColor"
-                strokeWidth="1.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-          </a>
         </div>
 
-        {/* <!-- responsive 16:9 Drive video embed --> */}
+        {/* <!-- responsive 16:9 HTML5 video player --> */}
         <div className="rounded-xl border border-gray-3 bg-white p-2 sm:p-3 shadow-2">
-          <div className="relative w-full h-0 pb-[56.25%] overflow-hidden rounded-lg bg-dark/5">
-            <iframe
-              src={DRIVE_EMBED_URL}
-              title="Video Profil Ivan Cell Galon"
-              className="absolute inset-0 w-full h-full border-0"
-              allow="autoplay; fullscreen; picture-in-picture"
-              allowFullScreen
-              loading="lazy"
-            />
+          <div className="relative w-full h-0 pb-[56.25%] overflow-hidden rounded-lg bg-dark">
+            <video
+              ref={videoRef}
+              src="/video/ivancell-profile.mp4"
+              poster="/video/ivancell-profile-poster.jpg"
+              controls
+              playsInline
+              preload="metadata"
+              onPlay={() => setHasStarted(true)}
+              className="absolute inset-0 w-full h-full object-cover"
+            >
+              Browser Anda tidak mendukung pemutaran video HTML5.
+            </video>
+
+            {!hasStarted && (
+              <button
+                type="button"
+                onClick={handlePlayClick}
+                aria-label="Putar Video Profil Ivan Cell Galon"
+                className="group absolute inset-0 flex items-center justify-center bg-dark/15 transition-colors duration-200 hover:bg-dark/25 focus:outline-none"
+              >
+                <span className="flex items-center justify-center w-14 h-14 sm:w-18 sm:h-18 rounded-full bg-blue text-white shadow-lg ring-4 ring-white/80 transition-transform duration-200 group-hover:scale-105">
+                  <svg
+                    width="24"
+                    height="24"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                    className="ml-1 w-6 h-6 sm:w-7 sm:h-7"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M7 5.25L19 12L7 18.75V5.25Z"
+                      fill="currentColor"
+                    />
+                  </svg>
+                </span>
+              </button>
+            )}
           </div>
         </div>
       </div>
