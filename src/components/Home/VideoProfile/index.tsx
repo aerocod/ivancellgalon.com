@@ -1,9 +1,17 @@
 "use client";
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
+import { useMediaSyncContext } from "@/app/context/MediaSyncContext";
 
 const VideoProfile = () => {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const [hasStarted, setHasStarted] = useState(false);
+  const { setIsVideoPlaying } = useMediaSyncContext();
+
+  useEffect(() => {
+    return () => {
+      setIsVideoPlaying(false);
+    };
+  }, [setIsVideoPlaying]);
 
   const handlePlayClick = () => {
     const video = videoRef.current;
@@ -64,7 +72,12 @@ const VideoProfile = () => {
               controls
               playsInline
               preload="metadata"
-              onPlay={() => setHasStarted(true)}
+              onPlay={() => {
+                setHasStarted(true);
+                setIsVideoPlaying(true);
+              }}
+              onPause={() => setIsVideoPlaying(false)}
+              onEnded={() => setIsVideoPlaying(false)}
               className="absolute inset-0 w-full h-full object-cover"
             >
               Browser Anda tidak mendukung pemutaran video HTML5.

@@ -8,6 +8,7 @@ import { useAppSelector } from "@/redux/store";
 import { useSelector } from "react-redux";
 import { selectTotalPrice } from "@/redux/features/cart-slice";
 import { useCartModalContext } from "@/app/context/CartSidebarModalContext";
+import { useMediaSyncContext } from "@/app/context/MediaSyncContext";
 import Image from "next/image";
 
 const Header = () => {
@@ -17,12 +18,20 @@ const Header = () => {
   const [isPlaying, setIsPlaying] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const { openCartModal } = useCartModalContext();
+  const { isVideoPlaying } = useMediaSyncContext();
+
+  useEffect(() => {
+    if (audioRef.current) {
+      audioRef.current.muted = isVideoPlaying;
+    }
+  }, [isVideoPlaying]);
 
   const togglePlayMusic = () => {
     if (!audioRef.current) return;
     if (isPlaying) {
       audioRef.current.pause();
     } else {
+      audioRef.current.muted = isVideoPlaying;
       audioRef.current.play().catch((err) => {
         console.warn("Audio play prevented or failed:", err);
       });
@@ -178,20 +187,61 @@ const Header = () => {
                 <button
                   type="button"
                   onClick={togglePlayMusic}
-                  aria-label={isPlaying ? "Pause music" : "Play music"}
-                  title={isPlaying ? "Pause music (Ivancell Song)" : "Play music (Ivancell Song)"}
+                  aria-label={
+                    isPlaying
+                      ? isVideoPlaying
+                        ? "Pause music (muted while video is playing)"
+                        : "Pause music"
+                      : "Play music"
+                  }
+                  title={
+                    isPlaying
+                      ? isVideoPlaying
+                        ? "Music muted while video is playing"
+                        : "Pause music (Ivancell Song)"
+                      : "Play music (Ivancell Song)"
+                  }
                   className={`group relative flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-full border transition-all duration-300 focus:outline-none ${
                     isPlaying
-                      ? "border-blue bg-blue/10 shadow-sm ring-2 ring-blue/20"
+                      ? isVideoPlaying
+                        ? "border-blue/40 bg-blue/5 shadow-sm"
+                        : "border-blue bg-blue/10 shadow-sm ring-2 ring-blue/20"
                       : "border-gray-3 bg-white hover:border-blue hover:shadow-sm"
                   }`}
                 >
                   {isPlaying ? (
-                    <div className="flex items-end justify-center gap-[3px] h-4.5 w-4.5">
-                      <span className="w-[3px] bg-blue rounded-full animate-music-bar-1" />
-                      <span className="w-[3px] bg-blue rounded-full animate-music-bar-2" />
-                      <span className="w-[3px] bg-blue rounded-full animate-music-bar-3" />
-                    </div>
+                    isVideoPlaying ? (
+                      <svg
+                        width="18"
+                        height="18"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        xmlns="http://www.w3.org/2000/svg"
+                        className="text-blue/70"
+                        aria-hidden="true"
+                      >
+                        <path
+                          d="M11 5L6 9H2V15H6L11 19V5Z"
+                          stroke="currentColor"
+                          strokeWidth="1.8"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        />
+                        <path
+                          d="M22 9L16 15M16 9L22 15"
+                          stroke="currentColor"
+                          strokeWidth="1.8"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        />
+                      </svg>
+                    ) : (
+                      <div className="flex items-end justify-center gap-[3px] h-4.5 w-4.5">
+                        <span className="w-[3px] bg-blue rounded-full animate-music-bar-1" />
+                        <span className="w-[3px] bg-blue rounded-full animate-music-bar-2" />
+                        <span className="w-[3px] bg-blue rounded-full animate-music-bar-3" />
+                      </div>
+                    )
                   ) : (
                     <svg
                       width="18"
