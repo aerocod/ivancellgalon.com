@@ -2,8 +2,8 @@
 import React, { createContext, useContext, useState } from "react";
 
 interface MediaSyncContextType {
-  isVideoPlaying: boolean;
-  setIsVideoPlaying: (playing: boolean) => void;
+  isVideoAudible: boolean;
+  setIsVideoAudible: (audible: boolean) => void;
 }
 
 const MediaSyncContext = createContext<MediaSyncContextType | undefined>(
@@ -25,10 +25,10 @@ export const MediaSyncProvider = ({
 }: {
   children: React.ReactNode;
 }) => {
-  const [isVideoPlaying, setIsVideoPlaying] = useState(false);
+  const [isVideoAudible, setIsVideoAudible] = useState(false);
 
   return (
-    <MediaSyncContext.Provider value={{ isVideoPlaying, setIsVideoPlaying }}>
+    <MediaSyncContext.Provider value={{ isVideoAudible, setIsVideoAudible }}>
       {children}
     </MediaSyncContext.Provider>
   );

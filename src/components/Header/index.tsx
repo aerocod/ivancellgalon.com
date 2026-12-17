@@ -18,20 +18,20 @@ const Header = () => {
   const [isPlaying, setIsPlaying] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const { openCartModal } = useCartModalContext();
-  const { isVideoPlaying } = useMediaSyncContext();
+  const { isVideoAudible } = useMediaSyncContext();
 
   useEffect(() => {
     if (audioRef.current) {
-      audioRef.current.muted = isVideoPlaying;
+      audioRef.current.muted = isVideoAudible;
     }
-  }, [isVideoPlaying]);
+  }, [isVideoAudible]);
 
   const togglePlayMusic = () => {
     if (!audioRef.current) return;
     if (isPlaying) {
       audioRef.current.pause();
     } else {
-      audioRef.current.muted = isVideoPlaying;
+      audioRef.current.muted = isVideoAudible;
       audioRef.current.play().catch((err) => {
         console.warn("Audio play prevented or failed:", err);
       });
@@ -189,28 +189,28 @@ const Header = () => {
                   onClick={togglePlayMusic}
                   aria-label={
                     isPlaying
-                      ? isVideoPlaying
+                      ? isVideoAudible
                         ? "Pause music (muted while video is playing)"
                         : "Pause music"
                       : "Play music"
                   }
                   title={
                     isPlaying
-                      ? isVideoPlaying
-                        ? "Music muted while video is playing"
+                      ? isVideoAudible
+                        ? "Music muted while video has sound"
                         : "Pause music (Ivancell Song)"
                       : "Play music (Ivancell Song)"
                   }
                   className={`group relative flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-full border transition-all duration-300 focus:outline-none ${
                     isPlaying
-                      ? isVideoPlaying
+                      ? isVideoAudible
                         ? "border-blue/40 bg-blue/5 shadow-sm"
                         : "border-blue bg-blue/10 shadow-sm ring-2 ring-blue/20"
                       : "border-gray-3 bg-white hover:border-blue hover:shadow-sm"
                   }`}
                 >
                   {isPlaying ? (
-                    isVideoPlaying ? (
+                    isVideoAudible ? (
                       <svg
                         width="18"
                         height="18"

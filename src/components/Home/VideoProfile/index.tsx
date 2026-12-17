@@ -5,13 +5,23 @@ import { useMediaSyncContext } from "@/app/context/MediaSyncContext";
 const VideoProfile = () => {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const [hasStarted, setHasStarted] = useState(false);
-  const { setIsVideoPlaying } = useMediaSyncContext();
+  const { setIsVideoAudible } = useMediaSyncContext();
+
+  const syncVideoAudible = (video: HTMLVideoElement | null) => {
+    if (!video) {
+      setIsVideoAudible(false);
+      return;
+    }
+    const playingWithSound =
+      !video.paused && !video.ended && !video.muted && video.volume > 0;
+    setIsVideoAudible(playingWithSound);
+  };
 
   useEffect(() => {
     return () => {
-      setIsVideoPlaying(false);
+      setIsVideoAudible(false);
     };
-  }, [setIsVideoPlaying]);
+  }, [setIsVideoAudible]);
 
   const handlePlayClick = () => {
     const video = videoRef.current;
@@ -74,10 +84,11 @@ const VideoProfile = () => {
               preload="metadata"
               onPlay={() => {
                 setHasStarted(true);
-                setIsVideoPlaying(true);
+                syncVideoAudible(videoRef.current);
               }}
-              onPause={() => setIsVideoPlaying(false)}
-              onEnded={() => setIsVideoPlaying(false)}
+              onPause={() => syncVideoAudible(videoRef.current)}
+              onEnded={() => syncVideoAudible(videoRef.current)}
+              onVolumeChange={() => syncVideoAudible(videoRef.current)}
               className="absolute inset-0 w-full h-full object-cover"
             >
               Browser Anda tidak mendukung pemutaran video HTML5.
