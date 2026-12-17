@@ -1,6 +1,7 @@
 import React from "react";
 // import Hero from "./Hero";
 import Categories from "./Categories";
+import VideoProfile from "./VideoProfile";
 import NewArrival from "./NewArrivals";
 // import PromoBanner from "./PromoBanner";
 // import BestSeller from "./BestSeller";
@@ -13,6 +14,7 @@ const Home = () => {
     <main>
       {/* <Hero /> */}
       <Categories />
+      <VideoProfile />
       <NewArrival />
       {/* <PromoBanner /> */}
       {/* <BestSeller /> */}
